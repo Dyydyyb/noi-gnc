@@ -66,12 +66,12 @@ export function HeroSection() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center pt-14"
+        className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 text-center flex flex-col items-center justify-center pt-16 pb-10"
       >
         {/* Logo */}
         <motion.div
           variants={itemVariants}
-          className="relative w-20 h-20 sm:w-24 sm:h-24 mb-5 rounded-[8px] overflow-hidden border-2 border-white/20 shadow-lg bg-brand-red"
+          className="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 mb-3 sm:mb-4 rounded-[8px] overflow-hidden border-2 border-white/20 shadow-lg bg-brand-red"
         >
           <Image
             src="/logo.png"

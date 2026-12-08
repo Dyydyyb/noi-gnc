@@ -18,8 +18,8 @@ function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
 export function FooterAndFloating({ onQuickConsult }: { onQuickConsult: () => void }) {
   return (
     <>
-      <footer className="bg-brand-dark text-white border-t border-white/10 pt-12 pb-24 lg:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <footer className="bg-brand-dark text-white border-t border-white/10 pt-8 pb-20 lg:pb-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
             <div className="md:col-span-5">
               <div className="flex items-center gap-3 mb-3">

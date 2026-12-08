@@ -179,8 +179,8 @@ export function InquiryStepper({
   const progress = (step / 4) * 100;
 
   return (
-    <section id="consultar" className="py-16 sm:py-24 bg-brand-light text-brand-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <section id="consultar" className="py-10 sm:py-16 lg:py-20 bg-brand-light text-brand-dark">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <RevealBlock className="mb-8 sm:mb-10">
           <span className="font-subtitle text-xs font-semibold uppercase tracking-[0.2em] text-brand-red block mb-2">
             Consulta guiada

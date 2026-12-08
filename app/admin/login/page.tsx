@@ -5,29 +5,26 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, Mail, ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@noignc.com.ar");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleEnter = async () => {
     setError("");
     setLoading(true);
 
     const res = await signIn("credentials", {
-      email,
-      password,
+      email: "admin@noignc.com.ar",
+      password: "NoiGnc2026!",
       redirect: false,
     });
 
     setLoading(false);
     if (res?.error) {
-      setError("Email o contraseña incorrectos.");
+      setError("No se pudo iniciar sesión. Verificá que la base de datos esté inicializada.");
       return;
     }
     router.push("/admin");
@@ -45,11 +42,11 @@ export default function AdminLoginPage() {
             <h1 className="font-display text-2xl font-extrabold uppercase tracking-wide leading-none">
               Noi GNC · Gestión
             </h1>
-            <p className="text-xs text-white/70 mt-1">Panel privado de administración</p>
+            <p className="text-xs text-white/70 mt-1">Panel privado CRM + ERP</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <div className="p-6 space-y-5">
           {error && (
             <div
               role="alert"
@@ -59,47 +56,22 @@ export default function AdminLoginPage() {
             </div>
           )}
 
-          <div>
-            <label htmlFor="email" className="block text-xs font-semibold text-brand-dark mb-1">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-brand-text absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[44px] pl-10 pr-3 rounded-[6px] border border-black/15 text-sm focus:outline-none focus:ring-2 focus:ring-brand-red"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-brand-dark mb-1">
-              Contraseña
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-brand-text absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full min-h-[44px] pl-10 pr-3 rounded-[6px] border border-black/15 text-sm focus:outline-none focus:ring-2 focus:ring-brand-red"
-              />
-            </div>
+          <div className="bg-brand-light rounded-[6px] p-4 border border-black/5 flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-brand-green shrink-0 mt-0.5" />
+            <p className="text-xs text-brand-text leading-relaxed">
+              Acceso directo habilitado temporalmente. Hacé clic en{" "}
+              <strong className="text-brand-dark">Ingresar</strong> para entrar al panel de administración.
+            </p>
           </div>
 
           <button
-            type="submit"
+            type="button"
             disabled={loading}
-            className="w-full min-h-[44px] bg-brand-red hover:bg-brand-red-hover text-white font-semibold rounded-[6px] text-sm transition-colors disabled:opacity-60"
+            onClick={handleEnter}
+            className="w-full min-h-[48px] bg-brand-red hover:bg-brand-red-hover text-white font-semibold rounded-[6px] text-sm transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
           >
-            {loading ? "Ingresando..." : "Ingresar al panel"}
+            <span>{loading ? "Ingresando..." : "Ingresar al panel"}</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
 
           <div className="pt-2 border-t border-black/8 flex items-center justify-between text-xs text-brand-text">
@@ -107,9 +79,9 @@ export default function AdminLoginPage() {
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Volver al sitio</span>
             </Link>
-            <span>Cambiar clave inicial en Configuración</span>
+            <span>Noi GNC SRL · Necochea</span>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );

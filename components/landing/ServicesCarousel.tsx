@@ -48,8 +48,8 @@ export function ServicesCarousel({
   }, [emblaApi, onSelect]);
 
   return (
-    <section id="servicios-resumen" className="py-16 sm:py-24 bg-white text-brand-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <section id="servicios-resumen" className="py-10 sm:py-16 lg:py-20 bg-white text-brand-dark">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <RevealBlock className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <span className="font-subtitle text-xs font-semibold uppercase tracking-[0.2em] text-brand-red block mb-2">
