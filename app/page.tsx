@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/lib/config";
 import { LandingClient } from "@/components/landing/LandingClient";
 import type { PublicServiceItem } from "@/components/landing/ServicesCarousel";
@@ -61,25 +60,28 @@ const FALLBACK_SERVICES: PublicServiceItem[] = [
 export default async function HomePage() {
   let services: PublicServiceItem[] = FALLBACK_SERVICES;
 
-  try {
-    const dbServices = await prisma.service.findMany({
-      where: { isActive: true, isPublic: true },
-      orderBy: { sortOrder: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        description: true,
-        category: true,
-        color: true,
-        icon: true,
-      },
-    });
-    if (dbServices.length > 0) {
-      services = dbServices;
+  if (process.env.DATABASE_URL) {
+    try {
+      const { prisma } = await import("@/lib/prisma");
+      const dbServices = await prisma.service.findMany({
+        where: { isActive: true, isPublic: true },
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          category: true,
+          color: true,
+          icon: true,
+        },
+      });
+      if (dbServices.length > 0) {
+        services = dbServices;
+      }
+    } catch (error) {
+      console.warn("DB unavailable on HomePage, using fallback services:", error);
     }
-  } catch (error) {
-    console.warn("DB unavailable on HomePage, using fallback services:", error);
   }
 
   const jsonLd = {
