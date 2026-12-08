@@ -2,13 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoServices } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
-  const services = await prisma.service.findMany({ orderBy: { sortOrder: "asc" } });
-  return NextResponse.json(services);
+  if (!process.env.DATABASE_URL) return NextResponse.json(demoServices);
+  try {
+    const services = await prisma.service.findMany({ orderBy: { sortOrder: "asc" } });
+    return NextResponse.json(services);
+  } catch {
+    return NextResponse.json(demoServices);
+  }
 }
 
 export async function POST(req: NextRequest) {

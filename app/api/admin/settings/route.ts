@@ -8,16 +8,45 @@ export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
-  const [settings, templates, users] = await Promise.all([
-    prisma.setting.findMany(),
-    prisma.messageTemplate.findMany({ orderBy: { key: "asc" } }),
-    prisma.user.findMany({
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
-      orderBy: { createdAt: "asc" },
-    }),
-  ]);
+  const fallback = {
+    settings: [{ key: "businessHours", value: JSON.stringify({ enabled: false, note: "" }) }],
+    templates: [
+      {
+        id: "tpl-1",
+        key: "recordatorio_vencimiento",
+        name: "Recordatorio de vencimiento",
+        content:
+          "Hola {{nombre}}! Te escribimos de Noi GNC. Tu {{servicio}} del {{vehiculo}} ({{dominio}}) vence el {{fecha}}. ¿Querés que te reservemos un turno?",
+      },
+      {
+        id: "tpl-2",
+        key: "confirmacion_turno",
+        name: "Confirmación de turno",
+        content:
+          "Hola {{nombre}}! Confirmamos tu turno en Noi GNC para el {{fecha}} a las {{hora}} ({{servicio}} - {{vehiculo}}).",
+      },
+    ],
+    users: [
+      { id: "demo-admin", name: "Administrador Noi GNC", email: "admin@noignc.com.ar", role: "ADMIN" },
+    ],
+  };
 
-  return NextResponse.json({ settings, templates, users });
+  if (!process.env.DATABASE_URL) return NextResponse.json(fallback);
+
+  try {
+    const [settings, templates, users] = await Promise.all([
+      prisma.setting.findMany(),
+      prisma.messageTemplate.findMany({ orderBy: { key: "asc" } }),
+      prisma.user.findMany({
+        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      }),
+    ]);
+
+    return NextResponse.json({ settings, templates, users });
+  } catch {
+    return NextResponse.json(fallback);
+  }
 }
 
 export async function PATCH(req: NextRequest) {

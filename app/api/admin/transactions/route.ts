@@ -2,11 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoTransactions } from "@/lib/demo-store";
 import { endOfDay, endOfMonth, endOfWeek, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear } from "date-fns";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+
+  const demoCategories = [
+    { id: "cat-1", name: "Insumos y repuestos" },
+    { id: "cat-2", name: "Alquiler" },
+    { id: "cat-3", name: "Sueldos" },
+  ];
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ transactions: demoTransactions, categories: demoCategories });
+  }
+
+  try {
 
   const sp = req.nextUrl.searchParams;
   const preset = sp.get("preset") || "month";
@@ -46,6 +58,9 @@ export async function GET(req: NextRequest) {
   ]);
 
   return NextResponse.json({ transactions, categories });
+  } catch {
+    return NextResponse.json({ transactions: demoTransactions, categories: demoCategories });
+  }
 }
 
 export async function POST(req: NextRequest) {

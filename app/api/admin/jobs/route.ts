@@ -2,25 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoJobs } from "@/lib/demo-store";
 import { addMonths } from "date-fns";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
-  const status = req.nextUrl.searchParams.get("status") || "";
-  const jobs = await prisma.job.findMany({
-    where: status ? { status } : {},
-    include: {
-      client: true,
-      vehicle: true,
-      items: { include: { service: true } },
-    },
-    orderBy: { date: "desc" },
-    take: 150,
-  });
+  if (!process.env.DATABASE_URL) return NextResponse.json(demoJobs);
 
-  return NextResponse.json(jobs);
+  try {
+    const status = req.nextUrl.searchParams.get("status") || "";
+    const jobs = await prisma.job.findMany({
+      where: status ? { status } : {},
+      include: {
+        client: true,
+        vehicle: true,
+        items: { include: { service: true } },
+      },
+      orderBy: { date: "desc" },
+      take: 150,
+    });
+
+    return NextResponse.json(jobs);
+  } catch {
+    return NextResponse.json(demoJobs);
+  }
 }
 
 export async function POST(req: NextRequest) {

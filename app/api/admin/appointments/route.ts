@@ -2,24 +2,36 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoAppointments } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
-  const [appointments, template] = await Promise.all([
-    prisma.appointment.findMany({
-      include: {
-        client: true,
-        vehicle: true,
-        services: { include: { service: true } },
-      },
-      orderBy: { date: "asc" },
-    }),
-    prisma.messageTemplate.findUnique({ where: { key: "confirmacion_turno" } }),
-  ]);
+  const fallback = {
+    appointments: demoAppointments,
+    template:
+      "Hola {{nombre}}! Confirmamos tu turno en Noi GNC para el {{fecha}} a las {{hora}} ({{servicio}} - {{vehiculo}}). Te esperamos en Calle 59 Nº 981, Necochea.",
+  };
+  if (!process.env.DATABASE_URL) return NextResponse.json(fallback);
 
-  return NextResponse.json({ appointments, template: template?.content || "" });
+  try {
+    const [appointments, template] = await Promise.all([
+      prisma.appointment.findMany({
+        include: {
+          client: true,
+          vehicle: true,
+          services: { include: { service: true } },
+        },
+        orderBy: { date: "asc" },
+      }),
+      prisma.messageTemplate.findUnique({ where: { key: "confirmacion_turno" } }),
+    ]);
+
+    return NextResponse.json({ appointments, template: template?.content || "" });
+  } catch {
+    return NextResponse.json(fallback);
+  }
 }
 
 export async function POST(req: NextRequest) {

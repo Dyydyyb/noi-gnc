@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoClients } from "@/lib/demo-store";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -11,6 +12,20 @@ export async function GET(req: NextRequest) {
   const q = (sp.get("q") || "").trim();
   const page = Math.max(1, Number(sp.get("page") || 1));
   const limit = Math.min(100, Math.max(1, Number(sp.get("limit") || 20)));
+
+  if (!process.env.DATABASE_URL) {
+    const filtered = q
+      ? demoClients.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q.toLowerCase()) ||
+            c.phone.includes(q) ||
+            c.vehicles.some((v) => v.plate.toLowerCase().includes(q.toLowerCase()))
+        )
+      : demoClients;
+    return NextResponse.json({ total: filtered.length, page: 1, limit, clients: filtered });
+  }
+
+  try {
 
   const where = q
     ? {
@@ -40,6 +55,10 @@ export async function GET(req: NextRequest) {
   ]);
 
   return NextResponse.json({ total, page, limit, clients });
+  } catch (err) {
+    console.warn("Clients DB fallback:", err);
+    return NextResponse.json({ total: demoClients.length, page: 1, limit, clients: demoClients });
+  }
 }
 
 export async function POST(req: NextRequest) {

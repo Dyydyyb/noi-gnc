@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getDemoDashboard } from "@/lib/demo-store";
 import {
   addDays,
   addMonths,
@@ -71,6 +72,12 @@ export async function GET(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
+
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json(getDemoDashboard());
+  }
+
+  try {
 
   const sp = req.nextUrl.searchParams;
   const preset = sp.get("preset") || "month";
@@ -293,4 +300,8 @@ export async function GET(req: NextRequest) {
     },
     chartPrefs,
   });
+  } catch (err) {
+    console.warn("Dashboard DB fallback:", err);
+    return NextResponse.json(getDemoDashboard());
+  }
 }

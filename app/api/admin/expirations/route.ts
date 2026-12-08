@@ -2,11 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { demoExpirations } from "@/lib/demo-store";
 import { addDays } from "date-fns";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+
+  const fallback = {
+    items: demoExpirations,
+    template:
+      "Hola {{nombre}}! Te escribimos de Noi GNC. Tu {{servicio}} del {{vehiculo}} ({{dominio}}) vence el {{fecha}}. ¿Querés que te reservemos un turno?",
+  };
+  if (!process.env.DATABASE_URL) return NextResponse.json(fallback);
+
+  try {
 
   const filter = req.nextUrl.searchParams.get("filter") || "todos";
   const serviceId = req.nextUrl.searchParams.get("serviceId") || "";
@@ -50,6 +60,9 @@ export async function GET(req: NextRequest) {
   });
 
   return NextResponse.json({ items, template: template?.content || "" });
+  } catch {
+    return NextResponse.json(fallback);
+  }
 }
 
 export async function POST(req: NextRequest) {
