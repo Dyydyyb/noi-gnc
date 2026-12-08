@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OPERADOR") // ADMIN | OPERADOR
+  chartPrefs   String   @default("{}") // JSON: { [chartId]: chartType }
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  name         String
+  dni          String?
+  phone        String
+  email        String?
+  notes        String?
+  tags         String        @default("") // comma-separated tags
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  vehicles     Vehicle[]
+  jobs         Job[]
+  appointments Appointment[]
+  reminders    Reminder[]
+  leads        Lead[]
+
+  @@index([name])
+  @@index([phone])
+}
+
+model Vehicle {
+  id               String        @id @default(cuid())
+  clientId         String
+  client           Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  plate            String
+  brand            String
+  model            String
+  year             Int?
+  regulatorBrand   String?
+  regulatorModel   String?
+  cylinderCount    Int?
+  cylinderCapacity String?
+  cylinderSerials  String?
+  valveType        String?
+  electronicsType  String?
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  jobs             Job[]
+  appointments     Appointment[]
+  reminders        Reminder[]
+
+  @@index([plate])
+  @@index([clientId])
+}
+
+model Service {
+  id                String               @id @default(cuid())
+  name              String
+  slug              String               @unique
+  description       String
+  category          String
+  basePrice         Float?
+  estimatedCost     Float?
+  durationMin       Int                  @default(60)
+  color             String               @default("#B91C26")
+  icon              String               @default("Wrench")
+  validityMonths    Int?
+  isPublic          Boolean              @default(true)
+  generatesReminder Boolean              @default(true)
+  isActive          Boolean              @default(true)
+  sortOrder         Int                  @default(0)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  jobItems          JobItem[]
+  appointments      AppointmentService[]
+  reminders         Reminder[]
+
+  @@index([isActive, isPublic, sortOrder])
+}
+
+model Job {
+  id            String        @id @default(cuid())
+  clientId      String
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vehicleId     String
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  appointmentId String?       @unique
+  date          DateTime      @default(now())
+  totalPrice    Float
+  materialCost  Float         @default(0)
+  paymentMethod String        @default("EFECTIVO") // EFECTIVO | TRANSFERENCIA | TARJETA | MERCADOPAGO
+  status        String        @default("PENDIENTE") // PENDIENTE | EN_PROCESO | FINALIZADO | COBRADO
+  technician    String?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  items         JobItem[]
+  transactions  Transaction[]
+
+  @@index([date])
+  @@index([status])
+  @@index([clientId])
+  @@index([vehicleId])
+}
+
+model JobItem {
+  id        String    @id @default(cuid())
+  jobId     String
+  job       Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service   @relation(fields: [serviceId], references: [id])
+  price     Float
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@index([serviceId])
+}
+
+model Appointment {
+  id          String               @id @default(cuid())
+  clientId    String
+  client      Client               @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vehicleId   String?
+  vehicle     Vehicle?             @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  date        DateTime
+  durationMin Int                  @default(60)
+  status      String               @default("PENDIENTE") // PENDIENTE | CONFIRMADO | REALIZADO | CANCELADO | AUSENTE
+  notes       String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  services    AppointmentService[]
+
+  @@index([date])
+  @@index([status])
+  @@index([clientId])
+}
+
+model AppointmentService {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  serviceId     String
+  service       Service     @relation(fields: [serviceId], references: [id])
+
+  @@unique([appointmentId, serviceId])
+}
+
+model Lead {
+  id               String   @id @default(cuid())
+  name             String
+  phone            String?
+  vehicleBrand     String?
+  vehicleModel     String?
+  vehicleYear      String?
+  vehiclePlate     String?
+  obleaStatus      String?
+  docsStatus       String?
+  preferredWhen    String?
+  serviceInterest  String
+  comments         String?
+  generatedMessage String
+  source           String   @default("Web")
+  status           String   @default("NUEVO") // NUEVO | CONTACTADO | TURNO_ASIGNADO | CERRADO | PERDIDO
+  clientId         String?
+  client           Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ExpenseCategory {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  color    String  @default("#4A4A4A")
+  isActive Boolean @default(true)
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  type          String   // INGRESO | EGRESO
+  category      String
+  amount        Float
+  date          DateTime @default(now())
+  paymentMethod String   @default("EFECTIVO") // EFECTIVO | TRANSFERENCIA | TARJETA | MERCADOPAGO
+  provider      String?
+  receiptUrl    String?
+  description   String
+  jobId         String?
+  job           Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([type])
+  @@index([date])
+  @@index([category])
+}
+
+model Reminder {
+  id        String    @id @default(cuid())
+  clientId  String
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vehicleId String
+  vehicle   Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service   @relation(fields: [serviceId], references: [id])
+  dueDate   DateTime
+  sentAt    DateTime?
+  channel   String    @default("WHATSAPP")
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  @@index([dueDate])
+  @@index([sentAt])
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  name      String
+  content   String
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
