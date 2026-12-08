@@ -152,10 +152,10 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-brand-light text-brand-dark flex">
-      {/* Desktop sidebar */}
+    <div className="min-h-screen bg-brand-light text-brand-dark">
+      {/* Desktop fixed sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 no-print ${
+        className={`hidden lg:block fixed top-0 left-0 h-screen z-30 transition-all duration-200 no-print ${
           collapsed ? "w-[68px]" : "w-[240px]"
         }`}
       >
@@ -177,7 +177,11 @@ export function AdminShell({
       )}
 
       {/* Main content */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div
+        className={`min-w-0 flex flex-col min-h-screen transition-all duration-200 ${
+          collapsed ? "lg:pl-[68px]" : "lg:pl-[240px]"
+        }`}
+      >
         <header className="lg:hidden sticky top-0 z-30 bg-brand-dark text-white px-4 py-3 flex items-center justify-between border-b border-white/10 no-print">
           <button
             type="button"

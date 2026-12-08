@@ -181,14 +181,14 @@ export default function TurnosPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
             Calendario de Turnos
           </h1>
-          <p className="text-sm text-brand-text">
-            Vistas Día, Semana, Mes, Año y Agenda. Arrastrá para reprogramar.
+          <p className="text-xs text-brand-text">
+            Vistas Día, Semana, Mes, Año y Agenda. Arrastrá para reprogramar o hacé clic en un turno.
           </p>
         </div>
 
@@ -199,12 +199,12 @@ export default function TurnosPage() {
             onChange={(e) => {
               if (e.target.value) calendarRef.current?.getApi().gotoDate(e.target.value);
             }}
-            className="min-h-[40px] px-3 rounded-[6px] border border-black/15 bg-white text-xs"
+            className="min-h-[38px] px-2.5 rounded-[6px] border border-black/15 bg-white text-xs"
           />
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="min-h-[40px] px-4 py-2 rounded-[6px] bg-brand-red hover:bg-brand-red-hover text-white text-sm font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-[6px] bg-brand-red hover:bg-brand-red-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Nuevo turno</span>
@@ -212,8 +212,28 @@ export default function TurnosPage() {
         </div>
       </div>
 
+      {/* Leyenda de colores */}
+      <div className="bg-white rounded-[8px] border border-black/10 px-3.5 py-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium shadow-sm">
+        <span className="font-bold uppercase tracking-wider text-brand-text">Referencias:</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-brand-red" /> Oblea GNC
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-brand-dark" /> Prueba hidráulica
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-brand-green" /> Instalación / Confirmado
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-brand-graphite" /> Electrónica / Válvula
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-gray-500" /> Cancelado / Ausente
+        </span>
+      </div>
+
       {overlapBanner && (
-        <div className="p-3 rounded-[6px] bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between">
+        <div className="p-2.5 rounded-[6px] bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between">
           <span className="inline-flex items-center gap-2 font-medium">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
             Aviso: el turno creado se superpone con otro turno existente en el mismo horario.
@@ -224,12 +244,16 @@ export default function TurnosPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-[8px] border border-black/10 p-4 shadow-sm">
+      <div className="bg-white rounded-[8px] border border-black/10 p-3 sm:p-4 shadow-sm noi-calendar-wrapper">
         <FullCalendar
           ref={calendarRef}
           plugins={[classicThemePlugin, dayGridPlugin, timeGridPlugin, listPlugin, multiMonthPlugin, interactionPlugin]}
           locale={esLocale}
           initialView="dayGridMonth"
+          eventDisplay="block"
+          dayMaxEvents={2}
+          moreLinkText={(n) => `+${n} más`}
+          height={580}
           headerToolbar={{
             left: "prev,next today",
             center: "title",
@@ -247,7 +271,6 @@ export default function TurnosPage() {
             const appt = info.event.extendedProps.appt as ApptRow;
             setSelectedAppt(appt);
           }}
-          height="auto"
         />
       </div>
 

@@ -20,7 +20,7 @@ html {
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -41,43 +41,32 @@ body {
   );
 }
 
-/* FullCalendar clean matte theme overrides */
-.fc {
-  --fc-border-color: #e5e5e3;
-  --fc-button-bg-color: #141414;
-  --fc-button-border-color: #141414;
-  --fc-button-hover-bg-color: #2a2a2a;
-  --fc-button-hover-border-color: #2a2a2a;
-  --fc-button-active-bg-color: #b91c26;
-  --fc-button-active-border-color: #b91c26;
-  --fc-today-bg-color: rgba(185, 28, 38, 0.06);
-  --fc-event-border-color: transparent;
+/* FullCalendar v7 Noi GNC matte theme overrides */
+.noi-calendar-wrapper {
+  --fc-classic-button: #141414;
+  --fc-classic-button-border: #141414;
+  --fc-classic-button-strong: #b91c26;
+  --fc-classic-button-strong-border: #98141c;
+  --fc-classic-button-outline: rgba(185, 28, 38, 0.35);
+  --fc-classic-button-foreground: #ffffff;
+  --fc-classic-primary: #b91c26;
+  --fc-classic-primary-foreground: #ffffff;
+  --fc-classic-today: rgba(185, 28, 38, 0.08);
+  --fc-classic-now: #b91c26;
+  --fc-classic-border: #e5e5e3;
+  --fc-classic-strong-border: #d1d1ce;
+  --fc-classic-foreground: #141414;
+  --fc-classic-muted-foreground: #4a4a4a;
   font-family: var(--font-inter), sans-serif;
 }
 
-.fc .fc-toolbar-title {
+.noi-calendar-wrapper h2 {
   font-family: var(--font-barlow-condensed), sans-serif;
   text-transform: uppercase;
-  font-weight: 700;
-  font-size: 1.4rem;
+  font-weight: 800;
+  font-size: 1.35rem;
   letter-spacing: 0.03em;
   color: #141414;
-}
-
-.fc .fc-button {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 0.4rem 0.75rem;
-  text-transform: capitalize;
-}
-
-.fc .fc-col-header-cell-cushion {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: #4a4a4a;
-  padding: 0.5rem 0.25rem;
 }
 
 @media print {
