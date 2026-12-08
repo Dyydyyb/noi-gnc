@@ -110,7 +110,7 @@ export default function TurnosPage() {
       end: end.toISOString(),
       backgroundColor: mainColor,
       borderColor: mainColor,
-      extendedProps: { appt: a },
+      extendedProps: { appt: a, pillColor: mainColor },
     };
   });
 
@@ -262,6 +262,16 @@ export default function TurnosPage() {
           editable
           selectable
           events={events}
+          eventContent={(arg) => (
+            <div
+              className="w-full px-1.5 py-0.5 rounded-[4px] text-[11px] font-semibold text-white truncate"
+              style={{ backgroundColor: (arg.event.extendedProps.pillColor as string) || "#B91C26" }}
+              title={arg.event.title}
+            >
+              {arg.timeText ? `${arg.timeText} ` : ""}
+              {arg.event.title}
+            </div>
+          )}
           eventDrop={handleDrop}
           select={(info) => {
             setForm((f) => ({ ...f, date: info.startStr.slice(0, 16) }));
